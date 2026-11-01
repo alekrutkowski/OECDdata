@@ -1,3 +1,70 @@
+# OECDdata 0.3.4
+
+## R-hub corrections
+
+* Keep XML errors and warnings inside the native parser's own handler on
+  libxml2 2.15.2. Remove parser flags that bypassed that handler and allowed an
+  error handler installed by xml2 to interrupt parsing. Retain strict malformed
+  XML rejection, cleanup, and the indexed C extraction engine.
+* Extend malformed-input regressions to check recovery after errors, preservation
+  of xml2's own warning handling, and warning isolation for text, raw and file input.
+* Declare both knitr and rmarkdown as vignette builders, so checks with optional
+  suggested packages omitted can still rebuild the R Markdown vignette.
+* Use directory junctions for the Windows temporary-directory alias regression
+  and explicitly verify alias removal without deleting its physical target.
+  Preserve the canonical-parent checks for lazily created cache directories.
+* Run the small test fixtures with one data.table thread and restore the prior
+  thread setting afterward. This avoids OpenMP worker allocation in memory checks
+  without changing threading behavior in normal package use.
+
+# OECDdata 0.3.3
+
+## XML memory ownership
+
+* Keep native parser errors local to each libxml2 context, so another package's
+  process-wide error handler cannot interrupt partial-document cleanup.
+* Reclaim an unfinished parser document on an unexpected nonlocal exit,
+  without resetting a document whose ownership has already transferred.
+* Convert accepted xml2 objects through the public connection writer, avoiding
+  a leaking serialization path in xml2 1.6.0 while retaining UTF-8 semantics.
+* Protect newly allocated R strings across cleanup callbacks, resolving the
+  native protection issue identified by rchk.
+* Free permanently discarded test-fixture subtrees explicitly, so their
+  allocations are reclaimed after removal from the owning XML document.
+* Retain the indexed C XML extraction engine, Windows installation fixes, and
+  symlink-safe CRAN regression tests from 0.3.1 and 0.3.2.
+
+## Source installation
+
+* Preserve spaces in custom Unix libxml2 include and library directories,
+  matching the existing Windows flag quoting.
+
+# OECDdata 0.3.2
+
+## CRAN M1mac correction
+
+* Fix the temporary-cache location assertion reported by CRAN's M1mac check.
+  Compare the canonical existing parent directory instead of canonicalizing a
+  cache directory that has not yet been created. This preserves lazy cache
+  creation and works when the temporary directory has a symbolic-link alias.
+* Report raw paths, existence status and canonical parents in path assertion
+  failures. Check exact parent equality for cache and browser-preview files.
+* Add a regression covering deferred cache creation through a directory symlink.
+* Load the suggested test framework conditionally and limit data.table to at
+  most two threads during package tests, restoring its previous setting.
+* Clean up every CSV fixture created by the structure-type regression loop.
+* Canonicalize maintainer report directories after creating them, and preserve
+  case-sensitive path comparisons on Unix-alike systems.
+
+## Distribution and performance
+
+* Retain the native XML engine and Windows installation corrections from 0.3.1.
+  Both the CRAN and full GitHub variants use the same runtime implementation.
+* Build a lean CRAN archive and a full GitHub archive from the same source;
+  verify that all runtime, native build, documentation and test files match.
+  Keep optional benchmarks and historical validation evidence in the GitHub
+  distribution, together with native binary release workflows.
+
 # OECDdata 0.3.1
 
 ## Windows source installation
@@ -47,4 +114,5 @@
   This preserves allocation/reference state when `describe()` removes and adds
   columns, including with data.table 1.14.10.
 
-See `inst/PERFORMANCE.md` and `inst/VALIDATION.md` for measured results and scope.
+See `inst/PERFORMANCE.md` and `inst/VALIDATION.md` in the full GitHub
+distribution for measured results and scope.

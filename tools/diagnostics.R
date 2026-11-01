@@ -40,13 +40,13 @@ input <- normalizePath(if (length(args)) args[[1L]] else ".", mustWork = TRUE)
 report <- if (length(args) >= 2L) args[[2L]] else file.path(
   if (dir.exists(input)) file.path(input, ".qa") else dirname(input),
   paste0("OECDdata_diagnostics_", format(Sys.time(), "%Y%m%d_%H%M%S")))
-report <- normalizePath(report, winslash = "/", mustWork = FALSE)
 if (dir.exists(report) || file.exists(report)) {
   stop("Choose a new, nonexistent output directory: ", report)
 }
 if (!dir.create(report, recursive = TRUE, showWarnings = FALSE)) {
   stop("Cannot create the report directory: ", report)
 }
+report <- normalizePath(report, winslash = "/", mustWork = TRUE)
 logs <- file.path(report, "logs")
 outputs <- file.path(report, "outputs")
 dir.create(logs)
@@ -138,8 +138,10 @@ source_dir <- normalizePath(source_dir, winslash = "/", mustWork = TRUE)
 if (!file.exists(file.path(source_dir, "DESCRIPTION"))) {
   stop("Not an R package source tree: ", source_dir)
 }
-inside_source <- startsWith(paste0(tolower(report), "/"), paste0(tolower(source_dir), "/"))
-inside_qa <- startsWith(paste0(tolower(report), "/"), paste0(tolower(source_dir), "/.qa/"))
+report_key <- if (.Platform$OS.type == "windows") tolower(report) else report
+source_key <- if (.Platform$OS.type == "windows") tolower(source_dir) else source_dir
+inside_source <- startsWith(paste0(report_key, "/"), paste0(source_key, "/"))
+inside_qa <- startsWith(paste0(report_key, "/"), paste0(source_key, "/.qa/"))
 if (inside_source && !inside_qa) {
   stop("Use a report directory outside the source tree or inside its excluded .qa directory.")
 }

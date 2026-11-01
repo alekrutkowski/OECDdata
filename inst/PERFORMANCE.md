@@ -1,4 +1,35 @@
-# Native XML performance in OECDdata 0.3.0
+# Native XML performance in OECDdata
+
+## Current 0.3.4 validation
+
+Measured on 31 October 2026 with R 4.3.3, Ubuntu 24.04, libxml2 2.9.14,
+xml2 1.3.6 and data.table 1.14.10. The benchmark reads the same saved OECD
+responses with the frozen, byte-compiled 0.2.5 R implementation and the current
+C implementation. Result parity is checked before timing. Both implementations
+use one data.table thread, and timings include reading the XML file and creating
+the complete metadata result. Values below are medians of three repetitions.
+
+| XML task | Input and result | 0.2.5 R | 0.3.4 C | Ratio |
+|---|---|---:|---:|---:|
+| Catalogue | 8,918,674 bytes; 1,550 rows | 39.464 s | 0.086 s | 458.9 times |
+| CLI structure | 459,074 bytes; 598 dictionary codes | 0.329 s | 0.014 s | 23.5 times |
+
+These measurements isolate file reading and XML metadata processing. They do
+not include HTTP downloads, API request spacing, retries, CSV observation
+parsing, or the complete public import call. File-system caches are warm after
+the parity check. The short structure timings have millisecond resolution.
+The accompanying 0.3.4 check report contains per-run timings and session details.
+
+Input SHA-256 hashes:
+
+- Catalogue: `c4b4b51fb2346b100956c33144f6cd603bfe0957758cf15debadd8757911a816`
+- CLI structure: `f5c30b47985020abfe1b9a41da751a3eaeb726fb11dedb7895ebf200a5a45c92`
+
+## Historical 0.3.0 measurements
+
+These are historical measurements for 0.3.0, retained with their original
+inputs and environment. They are not new timing measurements for 0.3.4.
+The current candidate retains the native XML extraction implementation.
 
 Measured on 28 October 2026 against the supplied OECDdata 0.2.5 source.
 
@@ -214,7 +245,7 @@ native binary jobs for all six targets:
 
 Every job reinstalls its binary in a fresh library, verifies the actual
 ELF/PE/Mach-O architecture, checks the registered C routines, runs the offline
-example and test suite, and records build information. A matching `v0.3.0` tag
+example and test suite, and records build information. A matching version tag such as `v0.3.4`
 publishes the source archive, all six binaries and checksums only after every
 job succeeds. A manual branch run creates Actions artifacts. The workflow does
 not publish anything merely because this source package is downloaded.

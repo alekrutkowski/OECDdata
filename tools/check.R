@@ -10,8 +10,12 @@ output <- if (length(args) >= 2L) args[[2L]] else file.path(source, ".qa", "chec
 if (!dir.exists(output) && !dir.create(output, recursive = TRUE))
   stop("Cannot create output directory: ", output)
 output <- normalizePath(output, mustWork = TRUE)
-source_prefix <- paste0(tolower(normalizePath(source, winslash = "/")), "/")
-output_prefix <- paste0(tolower(normalizePath(output, winslash = "/")), "/")
+source_prefix <- paste0(normalizePath(source, winslash = "/", mustWork = TRUE), "/")
+output_prefix <- paste0(normalizePath(output, winslash = "/", mustWork = TRUE), "/")
+if (.Platform$OS.type == "windows") {
+  source_prefix <- tolower(source_prefix)
+  output_prefix <- tolower(output_prefix)
+}
 if (startsWith(output_prefix, source_prefix) &&
     !startsWith(output_prefix, paste0(source_prefix, ".qa/")))
   stop("Use an output directory outside the source tree or inside its excluded .qa directory.")

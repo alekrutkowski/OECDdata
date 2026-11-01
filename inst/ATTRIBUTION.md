@@ -28,15 +28,15 @@ records can be inspected with `utils::packageDescription()`.
 | digest | SHA-256 request identities and response checksums | https://eddelbuettel.github.io/digest/ |
 | magrittr | Functional pipe syntax | https://magrittr.tidyverse.org/ |
 | libxml2 | XML parsing, document ownership and XPath through its public C API; MIT licensed, maintained by the GNOME libxml2 contributors | https://gitlab.gnome.org/GNOME/libxml2 |
-| xml2 | HTML sanitization, XML fixture editing and the frozen benchmark reference | https://xml2.r-lib.org/ |
+| xml2 | HTML sanitization and XML fixture editing; also used by the optional GitHub benchmark reference | https://xml2.r-lib.org/ |
 | R utils | Package metadata, version comparison, browser/report utilities | https://www.r-project.org/ |
 
 The package-owned C extension uses R's registered `.Call` interface and links
 to libxml2. It does not use xml2's private pointer layout or any Rcpp/cpp11 code.
 libxml2 is not vendored; its source and license are available from
 https://gitlab.gnome.org/GNOME/libxml2/-/blob/master/Copyright .
-The frozen 0.2.5 XML implementation in `benchmarks/xml-reference-0.2.5.R` is
-this package's own MIT-licensed code and is used only by the explicit benchmark.
+The optional frozen 0.2.5 XML implementation in the GitHub distribution is this
+package's own MIT-licensed code and is used only by its explicit benchmark.
 
 ## Development and documentation dependencies
 

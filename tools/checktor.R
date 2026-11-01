@@ -14,6 +14,7 @@ result <- checktor::checktor(path, verbose = FALSE, progress = FALSE,
 out <- file.path(path, ".qa", "checktor")
 if (!dir.exists(out) && !dir.create(out, recursive = TRUE))
   stop("Cannot create checktor output directory.")
+out <- normalizePath(out, winslash = "/", mustWork = TRUE)
 saveRDS(result, file.path(out, "results.rds"))
 utils::write.csv(as.data.frame(result), file.path(out, "checks.csv"),
                  row.names = FALSE)

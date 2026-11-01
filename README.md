@@ -16,12 +16,13 @@ responses with checksums, and handles retries and rate limits explicitly.
 
 ## Installation
 
-Requires R 4.1.0 or newer. This is a local source release, not a claim that
-`OECDdata` is already on CRAN.
+Requires R 4.1.0 or newer. To install the release currently published on CRAN,
+use `install.packages("OECDdata")`. The local candidate below contains the
+native C XML engine and the corrections described in `NEWS.md`.
 
 ```r
 install.packages(c("curl", "data.table", "digest", "magrittr", "xml2"))
-install.packages("OECDdata_0.3.1.tar.gz", repos = NULL, type = "source")
+install.packages("OECDdata_0.3.4.tar.gz", repos = NULL, type = "source")
 ```
 
 From an extracted development directory:
@@ -54,13 +55,19 @@ needed.
 
 The repository includes a native-binary release workflow for Windows, Ubuntu
 24.04 and macOS 15, each on x86_64 and ARM64. A matching version tag such as
-`v0.3.1` publishes the source archive and all six binaries only after their
+`v0.3.4` publishes the source archive and all six binaries only after their
 checks pass. A manual branch run produces Actions artifacts. These are workflow
 configurations, not a claim that binaries have already been published.
 Choose a binary matching the operating system, **R architecture** and R minor
 version in its filename. Windows ARM64 uses the community-maintained ARM64 R
 distribution; Ubuntu binaries target Ubuntu 24.04 rather than every Linux
 distribution. See [native release documentation](inst/PERFORMANCE.md).
+
+The [R-hub project](https://r-hub.github.io/rhub/) provides the optional shared
+checking service used for additional compiler, sanitizer and platform checks.
+The maintainer helper `tools/recheck-rhub.R` uses its R package and verifies the
+exact 0.3.4 archive before submission. Current executed checks and pending
+hosted results are documented in [the validation record](inst/VALIDATION.md).
 
 For a complete R Markdown vignette build, the build machine also needs Pandoc.
 On Windows, install it from [pandoc.org](https://pandoc.org/installing.html),
@@ -867,6 +874,23 @@ input. It reports input size, elapsed times, result sizes and thread settings.
 It is not an end-to-end network benchmark, a peak-memory profiler or a claim
 that all validation overhead is free.
 
+The CRAN and full GitHub variants share identical runtime R code, native C code,
+build configuration, tests, help files, vignette source and synthetic fixtures.
+The CRAN variant omits optional maintainer tools, benchmarks and historical
+validation evidence; the GitHub variant retains them and its six-platform
+native binary release workflow. The variant builder checks these shared files
+byte for byte before creating the archives.
+
+```sh
+# Choose a new output directory outside this repository.
+python3 tools/prepare-distributions.py --output ../OECDdata-release --build-cran
+```
+
+This writes the CRAN source archive, the full GitHub ZIP, and a JSON parity
+manifest. It builds the vignette with R CMD build. Check the resulting CRAN
+archive with `R CMD check --as-cran`; creating distributions does not mark
+them as passing checks.
+
 Development and release commands:
 
 ```r
@@ -974,7 +998,8 @@ and complete `cran-comments.md` with actual results.
 
 ## License and attribution
 
-Copyright (c) 2026 Alek Rutkowski. Package-owned code, documentation and synthetic
+Copyright (c) 2026 Alek Rutkowski <alek.rutkowski@gmail.com>.
+Package-owned code, documentation and synthetic
 fixtures are under the **MIT license**. See [LICENSE.md](inst/LICENSE.md).
 
 The interface is inspired by and independently implemented against

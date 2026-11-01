@@ -1,91 +1,96 @@
-# OECDdata 0.3.1 validation record
+# OECDdata validation records
 
-Executed on 28 October 2026. This patch repairs Windows source installation;
-the native XML engine, registration, XML helpers and import implementation are
-byte-for-byte identical to the delivered 0.3.0 source archive. The HTTP user
-agent now reports 0.3.1. Historical performance measurements remain explicitly
-labelled 0.3.0 in `PERFORMANCE.md`.
+The current candidate is 0.3.4. Its executed checks and remaining limitations
+are recorded in the check report accompanying the release artifacts. A built
+archive and a configured CI workflow are not evidence that a hosted check ran.
 
-## Executed checks
+## CRAN-requested documentation correction, 1 November 2026
 
-| Check | Result |
-|---|---|
-| Configuration regression harness | 22 tests passed, including missing, broken and working pkg-config; selected-toolchain precedence; custom flags; spaces; architecture-specific R; compiler-relative and legacy root discovery; compile/link failure; stale flags; and missing headers/archives. |
-| Generated flag quoting | Verified through real GNU make and shell expansion; quoted include and library directories arrive as single compiler arguments. |
-| Actual compiler probe | Revised configure.win successfully compiled and linked its parser/XPath probe with R 4.3.3 and libxml2 2.9.14 on Linux, using explicit native Linux flags. This exercises the real R CMD SHLIB invocation, not Windows compilation. |
-| R CMD build | Passed, including the HTML vignette. |
-| R CMD check --no-manual | Status: OK, with zero errors, warnings or notes on Linux x86_64. |
-| Offline package suite | 428 passing assertions, zero failures or warnings, one opt-in network case skipped. |
-| Native code preservation | src/oecd_xml.c, src/init.c, R/xml.R and R/import.R match the delivered 0.3.0 source archive exactly. |
-| Rtools45 dependency verification | Read actual .pc files and wrapper from official Rtools45 revision 6768; confirmed libxml2 2.12.10 and its static dependency set. |
-| CI configuration | All affected YAML files parse, new R helper parses, and release publication requires the Windows source-install workflow. |
-| Static source/API audit | Passed, including all 16 public exports and documented signatures. |
+The DESCRIPTION now uses (OECD), (SDMX) and (REST), leaving those acronyms
+unquoted as requested by CRAN. Package/software names retain single quotes.
+This wording-only revision remains version 0.3.4 and preserves every C,
+R, test, help and vignette file of the earlier archive.
 
-The configuration harness uses controlled R/pkg-config test doubles for branch
-coverage. Its make and shell quoting checks are real. No Windows executable was
-compiled or run in this session. Native Windows installation checks are supplied
-as CI jobs and remain to be executed on their runners. The package check excludes
-the PDF manual and is not a full CRAN incoming check.
+The revised source archive is 101242 bytes, SHA-256 `cb8c6db27fd9b53eacd834cbb9ead7cc66111a4236831817f193c7255eff277f`.
+The check results listed below were obtained with the earlier 0.3.4 archive,
+which differs only in the three DESCRIPTION acronym quotation marks; they
+are not presented as checks run on the revised archive.
 
-## Corrected discovery behavior
+## 0.3.4 checks on 31 October 2026
 
-The 0.3.0 Windows script required a successful generic pkg-config lookup and
-stopped before testing available libraries when that lookup failed. The revised
-script checks R_TOOLS_SOFT and LOCAL_SOFT, including values supplied by R CMD
-config, and prefers the selected toolchain's pkg-config. If pkg-config cannot
-supply usable flags, it reads that toolchain's include and library directories
-directly. The static library set includes libxml2, available lzma/iconv/zlib
-archives, the math library and Windows sockets.
+- The exact source archive passed `R CMD check --as-cran --run-donttest` with
+  0 errors, 0 warnings and 3 notes on R 4.3.3 / Ubuntu 24.04. Vignettes, the
+  indexed PDF manual, HTML validation, examples and tests completed.
+- All 461 test assertions passed with libxml2 2.9.14 and again with libxml2
+  2.15.2. The original 0.3.3 handler failure was reproduced with 2.15.2 before
+  verifying the fix. One live-network test is intentionally opt-in.
+- Valgrind 3.22.0 passed the complete suite and examples against libxml2
+  2.15.2: zero errors and zero definitely, indirectly or possibly lost bytes,
+  with no suppressions. All 15 malformed native input checks remain strict.
+- With testthat and withr absent from an isolated mandatory-dependency library,
+  the vignette rebuilt successfully: 0 errors, 0 warnings, one expected note
+  for those deliberately absent suggested packages.
+- All 22 Windows configuration discovery/quoting regressions passed, along
+  with shell portability checks. Native Windows results are a separate check.
+- Fresh XML benchmarks verified output parity and retained the C speed gains;
+  see `PERFORMANCE.md` for inputs, timings and scope.
 
-Older Rtools40 does not provide the modern root variables. Configuration can
-resolve its compiler-relative root or use its documented RTOOLS40_HOME layout,
-guarded by the actual running R version and pointer size. A stale RTOOLS40_HOME
-cannot select legacy MSVCRT libraries through the legacy-layout query for R 4.2
-or newer. Rtools40's optional libxml2 system package must still be installed.
+The three local CRAN-style notes concern a one-day interval since the previous
+CRAN release, unavailable external clock verification, and Ubuntu R's own
+`-mno-omit-leaf-frame-pointer` compiler flag. The manual was built with
+`R_RD4PDF=times,hyper`, selecting locally available fonts. Incoming checking
+was enabled. See `cran-comments.md` for maintainer submission notes.
 
-Every candidate must pass an actual compile and link probe using the R executable
-and architecture doing the installation. The probe covers parser and XPath
-symbols and rejects libxml2 versions below 2.9.0. Failed configuration removes
-stale generated Makevars.win. No external libraries are downloaded by configure.
+The exact checked archive was uploaded to win-builder for R-release, R-devel
+and R-oldrelease. Upload acknowledgments are recorded in the check report;
+the resulting check reports are returned to the maintainer by email.
+The originally checked archive was 101338 bytes, with SHA-256
+`edc7b5b88b272ba5fd7eb3624fc3a2cb38c5f2de2f3eb58d2328012c64ce8c0c`.
+It supersedes an earlier same-version candidate whose additional test directly
+triggered a fatal-error leak in xml2 1.3.6. A dependency-only reproduction
+confirmed that allocation ownership. The final test compares xml2's recoverable
+warnings before and after native parsing, retaining the coexistence check.
+The earlier 19-platform R-hub run and uploaded diagnostic bundle concern
+0.3.3. A fresh 0.3.4 R-hub run requires the maintainer's R-hub verification
+token; `tools/recheck-rhub.R` submits the exact archive after verifying its
+SHA-256. Macbuilder upload instructions are included in the check report.
 
-## Windows CI coverage
+## Release reproduction
 
-The source-install workflow runs nine native configurations: R 4.2.3, R 4.3.3,
-current R x86_64 and current R ARM64, each with normal detection and deliberately
-unusable pkg-config; plus R 4.1.3 x86_64 with its optional Rtools40 libxml2 package.
-The no-pkg-config jobs assert that the direct-library fallback actually ran.
-Each installation is loaded and tested in a fresh R process. The Linux/current-R
-check job also runs the isolated configuration regression harness.
-
-The six Windows/Linux/macOS native release targets are retained. Publication is
-additionally gated on the Windows source-install checks. No release has been
-published and no hosted workflow execution is claimed here.
-
-## Evidence and reproduction
-
-The final package check is recorded in `validation/R-CMD-check.log` and
-`validation/R-CMD-check-0.3.1.log`. Windows configuration evidence is in
-`validation/windows-configure-0.3.1.log` and
-`validation/rtools45-metadata-0.3.1.json`. Historical validation records are
-retained in `validation/0.3.0-validation.md` and
-`validation/0.2.5-validation.md`.
-
-From the complete repository ZIP:
+From the complete GitHub source tree, with the package dependencies, Python 3,
+Pandoc and the R build tools installed:
 
 ```sh
 python3 tools/ci/check-configure-win.py
-R CMD build .
-R CMD check --no-manual OECDdata_0.3.1.tar.gz
+python3 tools/prepare-distributions.py --output ../OECDdata-release --build-cran
+R CMD check --as-cran ../OECDdata-release/cran/OECDdata_0.3.4.tar.gz
 ```
 
-On a native Windows runner with dependencies installed, the CI helper installs
-from source and verifies the loaded package without custom libxml2 flags.
+The distribution builder verifies identical shared runtime, native build,
+help, vignette, fixture and test files between the two variants. It records
+SHA-256 hashes and checks that the built CRAN archive contains the staged
+source files. The full GitHub ZIP additionally contains maintainer tools,
+benchmarks, historical validation records and native binary release workflows.
 
-Primary references:
+## Historical evidence
 
-* [R's Windows build guide](https://developer.r-project.org/WindowsBuilds/R-4.5/howto.html)
-  documents R_TOOLS_SOFT, LOCAL_SOFT and the pkg-config caveats.
-* [Official Rtools45 archives](https://cran.r-project.org/bin/windows/Rtools/rtools45/files/)
-  provide the actual static-library metadata inspected here.
-* [Rtools40 documentation](https://github.com/r-windows/docs/blob/master/rtools40.md)
-  describes the optional libxml2 package for legacy R.
+Historical records below retain their original versions, environments and
+limitations. They must not be read as fresh results for 0.3.4.
+
+- `validation/0.3.1-validation.md`: Windows source-configuration repair.
+- `validation/0.3.0-validation.md`: initial native XML implementation.
+- `validation/0.2.5-validation.md`: earlier R implementation.
+- `PERFORMANCE.md`: current 0.3.4 XML timings and historical 0.3.0 public-call timings.
+
+## Hosted build coverage
+
+`release-binaries.yaml` retains native Windows, Ubuntu 24.04 and macOS 15 jobs,
+each for x86_64 and ARM64. Each binary must be reinstalled, checked for the
+expected machine architecture and tested before the publication job runs.
+The source-install workflow separately exercises Windows Rtools discovery
+with normal and deliberately unusable pkg-config.
+
+The development check workflow runs R CMD check on Windows, macOS and Linux,
+plus older and development R versions. Manual construction and additional
+maintainer diagnostics have separate jobs. Their results must be inspected
+for the version and commit being released.
